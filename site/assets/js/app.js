@@ -638,9 +638,28 @@
     const current = select.value;
     select.innerHTML = '<option value="">Help me choose a township</option>' +
       state.plots.map(p => `<option value="${esc(p.id)}">${esc(p.plotType || 'Plot')} · ${esc(listingTitle(p))} — ${esc(p.location)}</option>`).join('');
-    if (findListing(current)) select.value = current;
+    if (current) selectListingOptionByName(current);
     syncPlotOptions();
   }
+
+  function selectListingOptionByName(query) {
+    const select = byId('enquiryListing');
+    if (!select || !query) return false;
+    const norm = (s) => safe(s).toLowerCase().replace(/\s+/g, '');
+    const target = norm(query);
+    const match = Array.from(select.options).find(opt =>
+      opt.value === query ||
+      (target && (norm(opt.value) === target || norm(opt.textContent).includes(target)))
+    );
+    if (match) {
+      select.value = match.value;
+      syncPlotOptions();
+      return true;
+    }
+    return false;
+  }
+
+  window.__SELECT_PROJECT_FOR_ENQUIRY__ = selectListingOptionByName;
 
   function syncPlotOptions(preferred) {
     const listing = findListing(byId('enquiryListing')?.value);
